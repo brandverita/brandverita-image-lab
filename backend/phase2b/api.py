@@ -96,6 +96,11 @@ supabase_secret = modal.Secret.from_name("brandverita-supabase-comfy-ui")
 # Module B research credential (BFL_API_KEY). Attached ONLY to the product-scene
 # background function — never to the web app, so no request path can read it.
 bfl_secret = modal.Secret.from_name("bfl-research-2b")
+# Prompt-enhance test (OPENROUTER_API_KEY). Attached to the web app only, because
+# the enhance endpoint runs inline. Secret object name overridable at deploy time.
+openrouter_secret = modal.Secret.from_name(
+    os.environ.get("OPENROUTER_SECRET_NAME", "enhanced-prompt")
+)
 
 
 # httpx only — no supabase-py, so nothing here can fail at import/construction time.
@@ -122,6 +127,7 @@ api_image = (
     .add_local_file("scene_presets.py", "/root/scene_presets.py", copy=True)
     .add_local_file("prompt_layers.py", "/root/prompt_layers.py", copy=True)
     .add_local_file("stale_jobs.py", "/root/stale_jobs.py", copy=True)
+    .add_local_file("prompt_enhance.py", "/root/prompt_enhance.py", copy=True)
     .add_local_file("editorial_presets.py", "/root/editorial_presets.py", copy=True)
     .add_local_file("editorial_typography.py", "/root/editorial_typography.py", copy=True)
     .add_local_dir("adapters", "/root/adapters", copy=True)
@@ -540,6 +546,22 @@ def list_prompt_layers(user_id: str = Depends(get_verified_user_id)):
     import prompt_layers
 
     return prompt_layers.public_catalog()
+
+
+class EnhanceRequest(BaseModel):
+    prompt: str
+
+
+@web_app.post("/v1/prompts/enhance")
+def enhance_prompt(body: EnhanceRequest, user_id: str = Depends(get_verified_user_id)):
+    """Test buffer: returns an enhanced text prompt only. Starts no job, spends
+    no image credit; the client sends the confirmed text to /v1/generations."""
+    import prompt_enhance
+
+    try:
+        return prompt_enhance.enhance(body.prompt, user_id)
+    except prompt_enhance.EnhanceError as e:
+        raise HTTPException(status_code=e.status, detail=e.code)
 
 
 @web_app.get("/v1/scene-presets")
@@ -1000,7 +1022,7 @@ web_app.include_router(
 )
 
 
-@app.function(image=api_image, secrets=[supabase_secret])
+@app.function(image=api_image, secrets=[supabase_secret, openrouter_secret])
 @modal.asgi_app()
 def fastapi_app():
     return web_app

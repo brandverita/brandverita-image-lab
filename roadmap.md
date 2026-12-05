@@ -181,3 +181,8 @@ should not be "fixed" later by mistake:
 - [ ] User action: paste the synchronous `submit_generation` block into
       `adapters/modal_comfyui.py`, clear caches, `import api` check, `python -m modal deploy api.py`,
       then one Flux run + one hosted-module run to verify.
+
+## Track J — Enhanced prompt test (Approach A, Hybrid)
+- [x] `/v1/prompts/enhance` (Gemini 2.5 Flash Lite, DeepSeek fallback, max_tokens 200), Modal secret `enhanced-prompt`
+- [x] Form toggle + editable "Enhanced version" preview
+- [ ] User: copy `prompt_enhance.py` + `api.py`, deploy, then run the 10-prompt original vs enhanced comparison

@@ -1,8 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { StylePicker } from "@/components/generation/StylePicker";
 import type { StyleRequest } from "@/lib/promptLayers";
@@ -13,6 +15,11 @@ import {
   SEED_MAX,
   WORKFLOW_ID,
 } from "@/lib/generationApi";
+import {
+  ENHANCE_TOGGLE_STORAGE_KEY,
+  enhancePrompt,
+  promptToSend,
+} from "@/lib/promptEnhanceApi";
 
 export interface GenerationFormValues {
   prompt: string;
@@ -29,13 +36,20 @@ interface GenerationFormProps {
   disabled?: boolean;
   onSubmit: (values: GenerationFormValues) => void;
   onReset: () => void;
+  accessToken?: string | null;
 }
 
 const DEFAULT_DIMENSION = "1024x1024";
 
 type Mode = "free" | "branding";
 
-export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: GenerationFormProps) {
+export function GenerationForm({
+  isSubmitting,
+  disabled,
+  onSubmit,
+  onReset,
+  accessToken,
+}: GenerationFormProps) {
   const [mode, setMode] = useState<Mode>("free");
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState<StyleRequest>({ season: "", world: "", subject: "" });
@@ -44,8 +58,46 @@ export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: Ge
   const [dimension, setDimension] = useState(DEFAULT_DIMENSION);
   const [seed, setSeed] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [enhanceOn, setEnhanceOn] = useState(false);
+  const [enhanced, setEnhanced] = useState<string | null>(null);
+  const [enhancing, setEnhancing] = useState(false);
+  const [enhanceError, setEnhanceError] = useState<string | null>(null);
 
-  const busy = isSubmitting || Boolean(disabled);
+  useEffect(() => {
+    try {
+      setEnhanceOn(window.localStorage.getItem(ENHANCE_TOGGLE_STORAGE_KEY) === "1");
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  function toggleEnhance(next: boolean) {
+    setEnhanceOn(next);
+    setEnhanced(null);
+    setEnhanceError(null);
+    try {
+      window.localStorage.setItem(ENHANCE_TOGGLE_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  async function runEnhance(original: string) {
+    setEnhancing(true);
+    setEnhanceError(null);
+    try {
+      const result = await enhancePrompt(original, accessToken);
+      setEnhanced(result.enhanced_prompt.slice(0, PROMPT_MAX_LENGTH));
+    } catch (e) {
+      setEnhanceError(
+        e instanceof Error ? e.message : "The prompt could not be enhanced right now.",
+      );
+    } finally {
+      setEnhancing(false);
+    }
+  }
+
+  const busy = isSubmitting || Boolean(disabled) || enhancing;
   const handleStyleReady = useCallback((ready: boolean) => setStyleReady(ready), []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -98,8 +150,19 @@ export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: Ge
     }
 
     setError(null);
+
+    if (enhanceOn && !enhanced) {
+      // Hybrid: show the enhanced version first; nothing is generated yet.
+      void runEnhance(trimmed);
+      return;
+    }
+    const finalPrompt = promptToSend(trimmed, enhanced, enhanceOn);
+    if (finalPrompt.length > PROMPT_MAX_LENGTH) {
+      setError(`The prompt must be ${PROMPT_MAX_LENGTH} characters or fewer.`);
+      return;
+    }
     onSubmit({
-      prompt: trimmed,
+      prompt: finalPrompt,
       negativePrompt: negativePrompt.trim(),
       ...size,
       seed: seedValue,
@@ -109,6 +172,8 @@ export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: Ge
 
   function handleReset() {
     setPrompt("");
+    setEnhanced(null);
+    setEnhanceError(null);
     setStyle((current) => ({ ...current, subject: "" }));
     setNegativePrompt("");
     setDimension(DEFAULT_DIMENSION);
@@ -176,13 +241,92 @@ export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: Ge
             maxLength={PROMPT_MAX_LENGTH}
             value={prompt}
             disabled={busy}
-            onChange={(event) => setPrompt(event.target.value)}
+            onChange={(event) => {
+              setPrompt(event.target.value);
+              if (enhanced) setEnhanced(null);
+            }}
             placeholder="Describe the image to generate…"
             aria-describedby="prompt-help"
           />
           <p id="prompt-help" className="text-xs text-muted-foreground">
             Required. Up to {PROMPT_MAX_LENGTH} characters.
           </p>
+
+          <div className="flex items-center gap-3 pt-2">
+            <Switch
+              id="enhance-toggle"
+              checked={enhanceOn}
+              disabled={busy}
+              onCheckedChange={toggleEnhance}
+              aria-describedby="enhance-help"
+            />
+            <Label htmlFor="enhance-toggle">Enhance prompt</Label>
+          </div>
+          <p id="enhance-help" className="text-xs text-muted-foreground">
+            Rewrites your idea into a richer description. You see and can edit it before any
+            image is made.
+          </p>
+
+          {enhanceOn && enhancing ? (
+            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Enhancing your
+              prompt…
+            </p>
+          ) : null}
+
+          {enhanceOn && enhanceError ? (
+            <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <p>{enhanceError}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => void runEnhance(prompt.trim())}>
+                  Retry
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => toggleEnhance(false)}>
+                  Use my original prompt
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {enhanceOn && enhanced !== null ? (
+            <div className="space-y-2 rounded-md border border-blue-200 bg-blue-50/60 p-3">
+              <div className="flex items-baseline justify-between gap-4">
+                <Label htmlFor="enhanced-prompt">Enhanced version (this is what will be sent)</Label>
+                <span className="text-xs text-muted-foreground" aria-hidden="true">
+                  {enhanced.length} / {PROMPT_MAX_LENGTH}
+                </span>
+              </div>
+              <Textarea
+                id="enhanced-prompt"
+                rows={5}
+                maxLength={PROMPT_MAX_LENGTH}
+                value={enhanced}
+                disabled={busy}
+                onChange={(event) => setEnhanced(event.target.value)}
+                className="bg-card"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void runEnhance(prompt.trim())}
+                >
+                  Regenerate enhancement
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => toggleEnhance(false)}
+                >
+                  Use my original
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -261,7 +405,11 @@ export function GenerationForm({ isSubmitting, disabled, onSubmit, onReset }: Ge
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy || (mode === "branding" && !styleReady)}>
-          {isSubmitting ? "Generating…" : "Generate image"}
+          {isSubmitting
+            ? "Generating…"
+            : mode === "free" && enhanceOn && !enhanced
+              ? "Enhance prompt"
+              : "Generate image"}
         </Button>
         <Button type="button" variant="outline" onClick={handleReset} disabled={isSubmitting}>
           Reset

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep experimental editorial marketing designs as enum-selected server-owned picture instructions plus deterministic local typography, because provider-generated text is not reliable.
+- Prompt enhancement runs only on the Generation API (`/v1/prompts/enhance`) and returns text; the browser never calls an AI provider, so no provider key reaches the client.

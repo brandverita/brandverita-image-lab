@@ -263,6 +263,7 @@ function Index() {
                   disabled={!canGenerate}
                   onSubmit={submit}
                   onReset={reset}
+                  accessToken={session?.access_token ?? null}
                 />
               </section>
 
