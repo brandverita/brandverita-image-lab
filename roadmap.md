@@ -186,3 +186,8 @@ should not be "fixed" later by mistake:
 - [x] `/v1/prompts/enhance` (Gemini 2.5 Flash Lite, DeepSeek fallback, max_tokens 200), Modal secret `enhanced-prompt`
 - [x] Form toggle + editable "Enhanced version" preview
 - [ ] User: copy `prompt_enhance.py` + `api.py`, deploy, then run the 10-prompt original vs enhanced comparison
+
+## Track K — Studio prompt-enhancement export (2026-12-05)
+- [x] Prepare a self-contained client, Hybrid hook, reference controls and integration guide; no Studio or staging-warning changes.
+- [x] Verify exported client and Hybrid confirmation flow: 14 handoff tests plus 4 existing client tests passed; bundled test configuration also passed.
+- [x] Inspect all eight archive entries and checksums; deliver the clean source ZIP in Files (no secrets, repository metadata, dependencies or build output).

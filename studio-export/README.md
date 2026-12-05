@@ -1,4 +1,14 @@
-# Studio export package — Smart Resize / Outpaint + Product Scene
+# Studio export package — Generation Platform
+
+## Prompt enhancement handoff (2026-12-05)
+
+The self-contained `prompt-enhancement/` folder adds a text-only enhancement
+buffer to Studio's existing free-text image-generation form. Start with its
+`README.md` and `INTEGRATION.md`; it includes a client, Hybrid state hook,
+reference controls and executable tests. This is a preparation-only handoff,
+not a Studio deployment. The staging history warning is deliberately unchanged.
+
+The transformation package below remains separate and unchanged.
 
 Handover package for the BrandVerita Studio team. It contains everything needed
 to integrate the two image-transformation features that were built and accepted
@@ -47,10 +57,11 @@ handling.
 
 ## Two invariants behind the whole design
 
-1. **Enums only.** A client can never send prompt text, geometry, a mask, a URL
+1. **Enums only for transformations.** A transformation client can never send prompt text, geometry, a mask, a URL
    or workflow JSON. Every instruction that reaches a model is server-owned.
    Anything outside the allow-list is refused before storage or a provider is
-   touched.
+   touched. Free-text image generation and `/v1/prompts/enhance` accept prompt
+   text through their own contracts; they do not accept workflow JSON.
 2. **Private assets, signed reads.** Images move by asset ID. The browser only
    ever receives short-lived signed URLs, issued after a server-side ownership
    check. Storage paths and provider credentials never leave the server.
