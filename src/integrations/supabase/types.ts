@@ -21,6 +21,7 @@ export type Database = {
           id: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -50,7 +51,7 @@ export type Database = {
           job_id: string | null
           kind: string
           owner_id: string
-          provenance: Json
+          provenance: NonNullable<Json>
           sha256: string | null
           source_asset_id: string | null
           status: string
@@ -60,6 +61,7 @@ export type Database = {
           workflow_version: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           content_type?: string | null
@@ -74,7 +76,7 @@ export type Database = {
           job_id?: string | null
           kind?: string
           owner_id: string
-          provenance?: Json
+          provenance?: NonNullable<Json>
           sha256?: string | null
           source_asset_id?: string | null
           status?: string
@@ -98,7 +100,7 @@ export type Database = {
           job_id?: string | null
           kind?: string
           owner_id?: string
-          provenance?: Json
+          provenance?: NonNullable<Json>
           sha256?: string | null
           source_asset_id?: string | null
           status?: string
@@ -152,7 +154,7 @@ export type Database = {
           provider_job_reference: string | null
           provider_model: string | null
           queued_at: string | null
-          request_params: Json
+          request_params: NonNullable<Json>
           result_url: string | null
           seed: number | null
           source_asset_id: string | null
@@ -168,6 +170,7 @@ export type Database = {
           workflow_version: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -194,7 +197,7 @@ export type Database = {
           provider_job_reference?: string | null
           provider_model?: string | null
           queued_at?: string | null
-          request_params?: Json
+          request_params?: NonNullable<Json>
           result_url?: string | null
           seed?: number | null
           source_asset_id?: string | null
@@ -236,7 +239,7 @@ export type Database = {
           provider_job_reference?: string | null
           provider_model?: string | null
           queued_at?: string | null
-          request_params?: Json
+          request_params?: NonNullable<Json>
           result_url?: string | null
           seed?: number | null
           source_asset_id?: string | null
@@ -286,6 +289,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gpu_seconds?: number
@@ -343,10 +347,10 @@ export type Database = {
           provider_call_id: string | null
           provider_latency_ms: number | null
           provider_model: string | null
-          provider_params: Json
+          provider_params: NonNullable<Json>
           queued_at: string | null
-          request_params: Json
-          reviewer_scores: Json
+          request_params: NonNullable<Json>
+          reviewer_scores: NonNullable<Json>
           rubric_mean: number | null
           source_asset_id: string | null
           source_region_verified: boolean | null
@@ -358,6 +362,7 @@ export type Database = {
           workflow_key: string
           workflow_version: string
         }
+        ComputedFields: never
         Insert: {
           actual_provider_cost?: number | null
           blinded?: boolean
@@ -394,10 +399,10 @@ export type Database = {
           provider_call_id?: string | null
           provider_latency_ms?: number | null
           provider_model?: string | null
-          provider_params?: Json
+          provider_params?: NonNullable<Json>
           queued_at?: string | null
-          request_params?: Json
-          reviewer_scores?: Json
+          request_params?: NonNullable<Json>
+          reviewer_scores?: NonNullable<Json>
           rubric_mean?: number | null
           source_asset_id?: string | null
           source_region_verified?: boolean | null
@@ -445,10 +450,10 @@ export type Database = {
           provider_call_id?: string | null
           provider_latency_ms?: number | null
           provider_model?: string | null
-          provider_params?: Json
+          provider_params?: NonNullable<Json>
           queued_at?: string | null
-          request_params?: Json
-          reviewer_scores?: Json
+          request_params?: NonNullable<Json>
+          reviewer_scores?: NonNullable<Json>
           rubric_mean?: number | null
           source_asset_id?: string | null
           source_region_verified?: boolean | null
@@ -497,6 +502,7 @@ export type Database = {
           overall: number
           reviewer_user_id: string
         }
+        ComputedFields: never
         Insert: {
           brightness?: number | null
           created_at?: string
@@ -555,6 +561,7 @@ export type Database = {
           workflow_version: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_provider_cost?: number | null
           created_at?: string
@@ -599,11 +606,11 @@ export type Database = {
       }
       workflow_definitions: {
         Row: {
-          allowed_dimensions: Json
+          allowed_dimensions: NonNullable<Json>
           allowed_envs: string[]
-          allowed_output_presets: Json
+          allowed_output_presets: NonNullable<Json>
           allowed_workspace_ids: string[] | null
-          artifact_pins: Json
+          artifact_pins: NonNullable<Json>
           candidate_id: string | null
           candidate_notes: string | null
           comfyui_ref: string | null
@@ -617,11 +624,11 @@ export type Database = {
           estimated_credits: number | null
           feature_flag: string | null
           id: string
-          input_envelope: Json
-          input_schema: Json
+          input_envelope: NonNullable<Json>
+          input_schema: NonNullable<Json>
           key: string
           model_manifest_ref: string | null
-          output_schema: Json
+          output_schema: NonNullable<Json>
           production_enabled: boolean
           provider: string
           provider_model: string | null
@@ -636,12 +643,13 @@ export type Database = {
           version: string
           worker_version: string | null
         }
+        ComputedFields: never
         Insert: {
-          allowed_dimensions?: Json
+          allowed_dimensions?: NonNullable<Json>
           allowed_envs?: string[]
-          allowed_output_presets?: Json
+          allowed_output_presets?: NonNullable<Json>
           allowed_workspace_ids?: string[] | null
-          artifact_pins?: Json
+          artifact_pins?: NonNullable<Json>
           candidate_id?: string | null
           candidate_notes?: string | null
           comfyui_ref?: string | null
@@ -655,11 +663,11 @@ export type Database = {
           estimated_credits?: number | null
           feature_flag?: string | null
           id?: string
-          input_envelope?: Json
-          input_schema?: Json
+          input_envelope?: NonNullable<Json>
+          input_schema?: NonNullable<Json>
           key: string
           model_manifest_ref?: string | null
-          output_schema?: Json
+          output_schema?: NonNullable<Json>
           production_enabled?: boolean
           provider: string
           provider_model?: string | null
@@ -675,11 +683,11 @@ export type Database = {
           worker_version?: string | null
         }
         Update: {
-          allowed_dimensions?: Json
+          allowed_dimensions?: NonNullable<Json>
           allowed_envs?: string[]
-          allowed_output_presets?: Json
+          allowed_output_presets?: NonNullable<Json>
           allowed_workspace_ids?: string[] | null
-          artifact_pins?: Json
+          artifact_pins?: NonNullable<Json>
           candidate_id?: string | null
           candidate_notes?: string | null
           comfyui_ref?: string | null
@@ -693,11 +701,11 @@ export type Database = {
           estimated_credits?: number | null
           feature_flag?: string | null
           id?: string
-          input_envelope?: Json
-          input_schema?: Json
+          input_envelope?: NonNullable<Json>
+          input_schema?: NonNullable<Json>
           key?: string
           model_manifest_ref?: string | null
-          output_schema?: Json
+          output_schema?: NonNullable<Json>
           production_enabled?: boolean
           provider?: string
           provider_model?: string | null
@@ -719,7 +727,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_user_allowed: { Args: never; Returns: boolean }
+      current_user_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_email_allowed: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
